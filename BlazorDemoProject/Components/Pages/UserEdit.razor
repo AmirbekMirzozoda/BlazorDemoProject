@@ -1,0 +1,49 @@
+﻿@page "/users/edit/{Id:long}"
+@rendermode InteractiveServer
+@using BlazorDemoProject.Models.DTOs
+@using BlazorDemoProject.Services
+@inject IUserService UserService
+@inject NavigationManager Nav
+
+<h3>Edit User</h3>
+
+@if (user == null)
+{
+    <p>User not found</p>
+}
+else
+{
+    <EditForm Model="user" OnValidSubmit="Save">
+        <DataAnnotationsValidator />
+
+        <div class="mb-3">
+            <label>Name</label>
+            <InputText class="form-control" @bind-Value="user.Name" />
+        </div>
+
+        <div class="mb-3">
+            <label>Email</label>
+            <InputText class="form-control" @bind-Value="user.Email" />
+        </div>
+
+        <button class="btn btn-primary">Update</button>
+    </EditForm>
+}
+
+@code {
+    [Parameter]
+    public long Id { get; set; }
+
+    UserDto? user;
+
+    protected override void OnInitialized()
+    {
+        user = UserService.GetById(Id);
+    }
+
+    void Save()
+    {
+        UserService.Update(user!);
+        Nav.NavigateTo("/users");
+    }
+}

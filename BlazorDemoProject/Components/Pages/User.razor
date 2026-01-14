@@ -1,0 +1,77 @@
+﻿@page "/users"
+@rendermode InteractiveServer
+@using BlazorDemoProject.Models.DTOs
+@using BlazorDemoProject.Services
+@attribute [StreamRendering]
+@inject IUserService UserService
+@inject NavigationManager Nav
+
+<PageTitle>Users</PageTitle>
+
+<h1>Users</h1>
+
+<button type="button"
+        class="btn btn-primary"
+        @onclick="Create">
+    Add User
+</button>
+
+@if (users == null)
+{
+    <p>
+        <em>Loading...</em>
+    </p>
+}
+else
+{
+    <table class="table">
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th aria-label="Full name of user">Name</th>
+            <th>Email</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var user in users)
+        {
+            <tr>
+                <td>@user.Id</td>
+                <td>@user.Name</td>
+                <td>@user.Email</td>
+                <td>
+                    <button class="btn btn-sm btn-warning"
+                            @onclick="() => Edit(user.Id)">
+                        Edit
+                    </button>
+                    <button class="btn btn-sm btn-danger"
+                            @onclick="() => Delete(user.Id)">
+                        Delete
+                    </button>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+
+@code {
+    List<UserDto> users;
+    protected override async Task OnInitializedAsync()
+    {
+        // Simulate asynchronous loading to demonstrate streaming rendering
+        await Task.Delay(500);
+        
+        users = await UserService.GetListAsync();
+    }
+    
+    void Create() => Nav.NavigateTo("/users/create");
+    void Edit(long id) => Nav.NavigateTo($"/users/edit/{id}");
+
+    async Task Delete(long id)
+    {
+        UserService.Delete(id);
+        users = await UserService.GetListAsync();
+    }
+}

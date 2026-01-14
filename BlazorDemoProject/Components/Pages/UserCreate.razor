@@ -1,0 +1,36 @@
+﻿@page "/users/create"
+@rendermode InteractiveServer
+@using BlazorDemoProject.Models.DTOs
+@using BlazorDemoProject.Services
+@inject IUserService UserService
+@inject NavigationManager Nav
+
+<h3>Create User</h3>
+
+<EditForm Model="user"
+          FormName="create-user"
+          OnValidSubmit="Save">
+    <DataAnnotationsValidator />
+
+    <div class="mb-3">
+        <label>Name</label>
+        <InputText class="form-control" @bind-Value="user.Name" />
+    </div>
+
+    <div class="mb-3">
+        <label>Email</label>
+        <InputText class="form-control" @bind-Value="user.Email" />
+    </div>
+
+    <button class="btn btn-success">Save</button>
+</EditForm>
+
+@code {
+    UserDto user = new();
+
+    void Save()
+    {
+        UserService.Create(user);
+        Nav.NavigateTo("/users");
+    }
+}
